@@ -92,8 +92,8 @@ create table if not exists public.settings (
   vat_no          text    not null default '',
   address         text    not null default '',
   phone           text    not null default '',
-  currency        text    not null default 'ر.س',
-  tax_rate        numeric(5,2)  not null default 15 check (tax_rate >= 0),
+  currency        text    not null default 'أوقية',
+  tax_rate        numeric(5,2)  not null default 0 check (tax_rate >= 0),
   min_default     numeric(12,3) not null default 5  check (min_default >= 0),
   allow_negative  boolean not null default false,
   updated_at      timestamptz not null default now()

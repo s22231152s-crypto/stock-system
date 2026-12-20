@@ -181,6 +181,38 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
 #lf{width:min(420px,100%)}#lf h1{margin-bottom:6px}#lf label{margin-top:12px}
 #demoBar{margin:16px 0 0;border-inline-start:4px solid var(--red)}#demoBar[hidden]{display:none}
 #who{font-size:13px;color:var(--mute)}#logout{min-height:36px;padding:4px 12px;font-size:14px;margin:4px 0 6px}
+.ni{font-style:normal;display:inline-block;width:1.6em;text-align:center}
+#menuHead{display:none}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:0 0 22px}
+.act{display:flex;flex-direction:column;gap:2px;padding:16px;background:var(--panel);color:var(--ink);text-decoration:none;border-top:4px solid var(--line)}
+.act:hover{filter:brightness(.96)}
+.act i{font-style:normal;font-size:30px;line-height:1.2}.act b{font-size:19px}.act small{color:var(--mute);font-size:13px}
+.act.sale{background:var(--red);border-color:var(--red);color:#fff}.act.buy{background:var(--slate);border-color:var(--slate);color:#fff}
+.act.sale small,.act.buy small{color:#fff;opacity:.85}
+#start{margin:0 0 18px;border-inline-start:4px solid var(--slate)}#start h2{font-size:21px;margin-bottom:6px}
+#startL{list-style:none;margin:0;padding:0}#startL li{border-bottom:1px solid var(--line)}#startL li:last-child{border:0}
+#startL a{display:flex;gap:12px;align-items:center;padding:10px 0;color:var(--ink);text-decoration:none;font-weight:600}
+#startL a span{flex:none;width:30px;height:30px;display:grid;place-items:center;background:var(--slate);color:#fff;font-weight:700}
+#startL li.done a{color:var(--mute);text-decoration:line-through}#startL li.done a span{background:var(--mute)}
+#tabbar{display:none}
+@media(max-width:860px){
+ .side nav{display:none}
+ body.menu{overflow:hidden}
+ body.menu .side nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;margin:0;padding:16px 16px calc(90px + env(safe-area-inset-bottom))}
+ body.menu .side nav h4{display:block;grid-column:1/-1;margin:10px 0 0;font-size:14px}
+ body.menu .side nav a{white-space:normal;border:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 10px;font-size:16px;display:flex;align-items:center;gap:4px}
+ body.menu .side nav a.on{border-color:var(--red);background:var(--panel)}
+ body.menu #menuHead{display:flex;grid-column:1/-1;justify-content:space-between;align-items:center;font-size:20px}
+ #menuX{border:0;font-size:22px;min-height:44px;padding:4px 12px}
+ #tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgb(0 0 0/.06)}
+ #tabbar a,#tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;padding:6px 2px;border:0;background:none;color:var(--mute);font-size:12.5px;font-weight:600;text-decoration:none}
+ #tabbar i{font-style:normal;font-size:23px;line-height:1.1}
+ #tabbar .on{color:var(--red)}
+ #tabbar .sale i{background:var(--red);color:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;margin-top:-18px;box-shadow:0 4px 10px rgb(227 18 11/.35)}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .mbar{bottom:calc(60px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -198,50 +230,62 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
   <div id="sync" style="margin-bottom:2px">جارٍ التحميل…</div>
   <div id="who"></div><button type="button" id="logout" hidden>تسجيل الخروج</button>
   <nav id="nav">
-    <a href="#home" data-r="home">الرئيسية</a>
+    <div id="menuHead"><b>كل الصفحات</b><button type="button" id="menuX" aria-label="إغلاق">✕</button></div>
+    <a href="#home" data-r="home"><i class="ni">🏠</i>الرئيسية</a>
     <h4>١ الشراء والتوريد</h4>
-    <a href="#buy" data-r="buy">فاتورة شراء جديدة</a>
-    <a href="#purchases" data-r="purchases">فواتير الشراء</a>
-    <a href="#suppliers" data-r="suppliers">الموردون</a>
+    <a href="#buy" data-r="buy"><i class="ni">📦</i>فاتورة شراء جديدة</a>
+    <a href="#purchases" data-r="purchases"><i class="ni">🗂️</i>فواتير الشراء</a>
+    <a href="#suppliers" data-r="suppliers"><i class="ni">🚚</i>الموردون</a>
     <h4>٢ المخزن</h4>
-    <a href="#stock" data-r="stock">الأصناف والأرصدة</a>
-    <a href="#moves" data-r="moves">حركة المخزن</a>
-    <a href="#count" data-r="count">جرد وتسوية</a>
-    <a href="#transfer" data-r="transfer">التحويل بين المخازن</a>
-    <a href="#warehouses" data-r="warehouses">المخازن</a>
+    <a href="#stock" data-r="stock"><i class="ni">📋</i>الأصناف والأرصدة</a>
+    <a href="#moves" data-r="moves"><i class="ni">🔁</i>حركة المخزن</a>
+    <a href="#count" data-r="count"><i class="ni">⚖️</i>جرد وتسوية</a>
+    <a href="#transfer" data-r="transfer"><i class="ni">↔️</i>التحويل بين المخازن</a>
+    <a href="#warehouses" data-r="warehouses"><i class="ni">🏬</i>المخازن</a>
     <h4>٣ البيع</h4>
-    <a href="#pos" data-r="pos">الكاشير (بيع سريع)</a>
-    <a href="#new" data-r="new">فاتورة بيع جديدة</a>
-    <a href="#invoices" data-r="invoices">فواتير البيع</a>
-    <a href="#customers" data-r="customers">العملاء</a>
+    <a href="#pos" data-r="pos"><i class="ni">🛒</i>الكاشير (بيع سريع)</a>
+    <a href="#new" data-r="new"><i class="ni">🧾</i>فاتورة بيع جديدة</a>
+    <a href="#invoices" data-r="invoices"><i class="ni">📑</i>فواتير البيع</a>
+    <a href="#customers" data-r="customers"><i class="ni">👥</i>العملاء</a>
     <h4>٤ المالية والتقارير</h4>
-    <a href="#expenses" data-r="expenses">المصروفات</a>
-    <a href="#reports" data-r="reports">الأرباح والضريبة</a>
+    <a href="#expenses" data-r="expenses"><i class="ni">💸</i>المصروفات</a>
+    <a href="#reports" data-r="reports"><i class="ni">📊</i>الأرباح والضريبة</a>
     <h4>الإعدادات</h4>
-    <a href="#shop" data-r="shop">إعدادات المتجر</a>
-    <a href="#users" data-r="users">المستخدمون والصلاحيات</a>
-    <a href="#audit" data-r="audit">سجل العمليات</a>
+    <a href="#shop" data-r="shop"><i class="ni">⚙️</i>إعدادات المتجر</a>
+    <a href="#users" data-r="users"><i class="ni">🔐</i>المستخدمون والصلاحيات</a>
+    <a href="#audit" data-r="audit"><i class="ni">🕘</i>سجل العمليات</a>
   </nav>
 </aside>
+<nav id="tabbar" aria-label="التنقل السريع">
+  <a href="#home" data-t="home"><i>🏠</i>الرئيسية</a>
+  <a href="#pos" data-t="sale" class="sale"><i>🛒</i>بيع</a>
+  <a href="#buy" data-t="buy"><i>📦</i>شراء</a>
+  <a href="#stock" data-t="stock"><i>📋</i>المخزون</a>
+  <button type="button" id="menuBtn" data-t="more"><i>☰</i>المزيد</button>
+</nav>
 <main>
-<div id="demoBar" class="panel" hidden><b>وضع التجربة:</b> البيانات تُحفظ في هذا المتصفح فقط. لربط النظام بقاعدة البيانات، اكتب رابط Supabase ومفتاحه في ملف <code>config.js</code> كما في دليل الإعداد.</div>
+<div id="demoBar" class="panel" hidden><b>وضع التجربة:</b> البيانات تُحفظ في هذا المتصفح فقط.
+  <div class="btns" style="margin:10px 0 0"><button type="button" class="sl" id="demoSample">املأ النظام ببيانات تجريبية</button><button type="button" id="demoHide">إخفاء</button></div></div>
 <div class="ph"><div><div class="crumb" id="crumb"></div><h1 id="pTitle">الرئيسية</h1></div><div id="pAct" class="btns" style="margin:0"></div></div>
 <datalist id="prodList"></datalist>
 
 <!-- ============ HOME ============ -->
 <section data-v="home">
+  <div id="start" class="panel" hidden><h2>ابدأ من هنا</h2><ol id="startL"></ol></div>
+  <div class="acts">
+    <a href="#pos" class="act sale"><i>🛒</i><b>بيع</b><small>الكاشير السريع</small></a>
+    <a href="#buy" class="act buy"><i>📦</i><b>شراء بضاعة</b><small>تدخل المخزن مباشرة</small></a>
+    <a href="#stock" class="act"><i>📋</i><b>المخزون</b><small>الأصناف والكميات</small></a>
+    <a href="#new" class="act"><i>🧾</i><b>فاتورة بيع</b><small>لعميل أو بالآجل</small></a>
+    <a href="#expenses" class="act"><i>💸</i><b>مصروف</b><small>إيجار، رواتب، كهرباء</small></a>
+    <a href="#reports" class="act"><i>📊</i><b>الأرباح</b><small>تقارير الشهر</small></a>
+  </div>
   <p class="note" style="margin:0 0 8px">دورة العمل هذا الشهر: تشتري البضاعة، فتدخل المخزن، ثم تبيعها.</p>
   <div class="flow">
     <a href="#purchases" class="fl"><span>١ الشراء</span><b id="fBuy">0</b><small>مشتريات الشهر قبل الضريبة</small></a><i>←</i>
     <a href="#stock" class="fl st"><span>٢ المخزن</span><b id="fStock">0</b><small id="fStockN">قيمة البضاعة بالتكلفة</small></a><i>←</i>
     <a href="#invoices" class="fl sa"><span>٣ البيع</span><b id="fSale">0</b><small>مبيعات الشهر قبل الضريبة</small></a><i>←</i>
     <a href="#reports" class="fl hi"><span>الربح</span><b id="fProfit">0</b><small>صافي ربح الشهر بعد المصروفات</small></a>
-  </div>
-  <div class="quick">
-    <a href="#buy"><button type="button" class="sl" tabindex="-1">+ شراء بضاعة</button></a>
-    <a href="#pos"><button type="button" class="pri" tabindex="-1">الكاشير</button></a>
-    <a href="#new"><button type="button" tabindex="-1">+ فاتورة بيع</button></a>
-    <a href="#count"><button type="button" tabindex="-1">جرد وتسوية</button></a>
   </div>
   <div class="kpis">
     <div class="kpi"><b id="kToday">0</b><span>مبيعات اليوم</span></div>
@@ -418,7 +462,7 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
     <p class="note" style="margin-top:0">تظهر هذه البيانات في رأس كل فاتورة.</p>
     <div class="row"><label>اسم المتجر<input id="cName"></label><label>الرقم الضريبي<input id="cVat" dir="ltr"></label></div>
     <div class="row"><label>العنوان<input id="cAddr"></label><label>الهاتف<input id="cPhone" dir="ltr"></label></div>
-    <div class="row"><label>العملة<input id="cCur"></label><label>نسبة الضريبة الافتراضية %<input id="cTax" type="number" min="0" step="0.01"></label></div>
+    <div class="row"><label>العملة<input id="cCur" list="curList" placeholder="مثل: أوقية"></label><datalist id="curList"><option value="أوقية"><option value="$"><option value="€"><option value="ر.س"><option value="د.إ"><option value="فرنك"></datalist><label>نسبة الضريبة الافتراضية %<input id="cTax" type="number" min="0" step="0.01"></label></div>
     <div class="row"><label>حد إعادة الطلب الافتراضي<input id="cMin" type="number" min="0" step="1"></label></div>
     <label class="chk"><input type="checkbox" id="cNeg"> السماح بالبيع بأكثر من الكمية المتوفرة في المخزن</label>
     <div class="btns"><button class="sl" type="submit">حفظ الإعدادات</button></div>
@@ -462,7 +506,7 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
 {
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={name:'متجري',vat:'',addr:'',phone:'',cur:'ر.س',tax:15,min:5,neg:false};
+const DEF={name:'متجري',vat:'',addr:'',phone:'',cur:'أوقية',tax:0,min:5,neg:false};
 const ECATS=['إيجار','رواتب','كهرباء وماء','نقل وشحن','صيانة','تسويق','أخرى'];
 const S={inv:{},pur:{},ret:{},adj:{},prod:{},wh:{},trf:{},exp:{},cats:[],ecats:[...ECATS],users:{},shop:{...DEF}};
 let ME={id:'demo',name:'مستخدم تجريبي',role:'admin',email:''};
@@ -696,6 +740,10 @@ const RT={home:['','الرئيسية'],
   statement:['','كشف حساب'],reports:['٤ المالية والتقارير','الأرباح والضريبة'],shop:['الإعدادات','إعدادات المتجر'],
   users:['الإعدادات','المستخدمون والصلاحيات'],audit:['الإعدادات','سجل العمليات','<button type="button" data-reaudit>تحديث</button>']};
 const ALIAS={products:'stock'};
+const TAB={home:'home',pos:'sale',new:'sale',invoices:'sale',customers:'sale',buy:'buy',purchases:'buy',suppliers:'buy',stock:'stock',item:'stock',moves:'stock',count:'stock',transfer:'stock',warehouses:'stock'};
+const closeMenu=()=>document.body.classList.remove('menu');
+$('menuBtn').onclick=()=>document.body.classList.toggle('menu');$('menuX').onclick=closeMenu;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 function route(){let h=location.hash.slice(1);if(ALIAS[h]){location.hash=ALIAS[h];return}
   if(h==='statement'&&!stmt){location.hash='customers';return}if(h==='item'&&!(itemId&&S.prod[itemId])){location.hash='stock';return}
   const r=RT[h]?h:'home';let navR=r,title=RT[r][1],crumb=RT[r][0];
@@ -703,8 +751,9 @@ function route(){let h=location.hash.slice(1);if(ALIAS[h]){location.hash=ALIAS[h
   if(r==='item'){navR='stock';title=S.prod[itemId]?S.prod[itemId].name:'كرت الصنف'}
   $('crumb').textContent=crumb;$('pTitle').textContent=title;$('pAct').innerHTML=RT[r][2]||'';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('show',s.dataset.v===r));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===navR));
-  const on=document.querySelector('#nav a[data-r="'+navR+'"]');if(on&&innerWidth<=860)on.scrollIntoView({inline:'center',block:'nearest'});
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===navR));closeMenu();
+  const tb=TAB[navR]||'more';document.querySelectorAll('#tabbar [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===tb));
+  
   if(r==='shop')fillShop();if(r==='users')drawUsers();if(r==='audit')loadAudit();if(r==='statement')drawStmt();if(r==='item')drawItem();if(r==='pos'&&innerWidth>860)$('posQ').focus();scrollTo(0,0);}
 addEventListener('hashchange',route);
 $('pAct').addEventListener('click',e=>{if(e.target.closest('[data-newprod]'))openProd(null);if(e.target.closest('[data-newwh]'))openWh(null);if(e.target.closest('[data-reaudit]'))loadAudit()});
@@ -1199,7 +1248,27 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();
 $('bkBtn').onclick=()=>saveFile('نسخة-احتياطية-'+today()+'.json',JSON.stringify({app:'stock-system',version:4,date:today(),data:S},null,1));
 
 /* ---------- render ---------- */
-function render(){derive();
+function drawStart(){const st=[
+  [S.shop.name!==DEF.name,'اكتب اسم متجرك واختر العملة','#shop'],
+  [Object.keys(S.pur).length>0||Object.keys(S.prod).length>0,'سجّل أول فاتورة شراء: الأصناف تدخل المخزن تلقائيًا','#buy'],
+  [Object.keys(S.inv).length>0,'بِع أول منتج من الكاشير','#pos']];
+  $('start').hidden=st.every(x=>x[0]);
+  $('startL').innerHTML=st.map(([d,t,h],i)=>`<li class="${d?'done':''}"><a href="${h}"><span>${d?'✓':i+1}</span>${t}</a></li>`).join('')}
+async function loadSample(){
+  if((Object.keys(S.prod).length||Object.keys(S.inv).length)&&!confirm('ستُضاف بيانات تجريبية إلى بياناتك الحالية. متابعة؟'))return;
+  const P=[['أرز 5 كغ',20,220,260],['سكر 1 كغ',50,30,38],['زيت طبخ 1 لتر',30,60,75],['شاي أخضر 500 غ',25,90,120],['حليب مجفف 400 غ',24,110,140],['معكرونة 500 غ',40,18,25]];
+  const d=today();
+  try{
+    await api.saveInvoice('pur',null,{date:d,wh:defWh(),customer:'مؤسسة النور للتوريد',phone:'',ref:'',pay:'نقدي',discount:0,taxRate:0,note:'بيانات تجريبية',items:P.map(([name,qty,price])=>({pid:'',name,qty,price})),paidNow:P.reduce((a,x)=>a+x[1]*x[2],0)});
+    for(const [name,,,sell] of P){const m=findProd(name);if(m)await api.saveProduct(m[0],{...S.prod[m[0]],price:sell,min:5})}
+    const items=[{pid:'',name:'أرز 5 كغ',qty:6,price:260},{pid:'',name:'شاي أخضر 500 غ',qty:8,price:120},{pid:'',name:'سكر 1 كغ',qty:15,price:38},{pid:'',name:'زيت طبخ 1 لتر',qty:5,price:75}];
+    await api.saveInvoice('inv',null,{date:d,wh:defWh(),customer:'',phone:'',ref:'',pay:'نقدي',discount:0,taxRate:S.shop.tax,note:'',items,paidNow:calc({items,discount:0,taxRate:S.shop.tax}).tot});
+    await api.saveExpense(null,{date:d,cat:'كهرباء وماء',amount:150,method:'نقدي',note:'فاتورة الكهرباء (تجريبي)'});
+    toast('تمت إضافة بيانات تجريبية: 6 أصناف، فاتورة شراء، فاتورة بيع، ومصروف.');location.hash='home'}
+  catch(e){toast(e.message||String(e))}}
+$('demoSample').onclick=loadSample;
+$('demoHide').onclick=()=>{localStorage.setItem('stock-demo-hide','1');$('demoBar').hidden=true};
+function render(){derive();drawStart();
   fillWh();document.body.classList.toggle('admin',isAdmin());
   $('who').innerHTML=ME.name?`${esc(ME.name)} <span class="role ${ME.role}">${ROLE[ME.role]||''}</span>`:'';
   const t=today(),m=t.slice(0,7),R=report(d=>d.startsWith(m));
@@ -1237,7 +1306,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lMsg').textCon
   $('lMsg').textContent='';$('lPass').value='';enter(data.session)});
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 (async()=>{
-  if(!LIVE){loadLocal();render();setTax();route();$('sync').textContent='وضع التجربة';$('demoBar').hidden=false;return}
+  if(!LIVE){loadLocal();render();setTax();route();$('sync').textContent='وضع التجربة';$('demoBar').hidden=localStorage.getItem('stock-demo-hide')==='1';return}
   sb=supabase.createClient(CFG.url,CFG.anonKey);
   const {data}=await sb.auth.getSession();
   if(data&&data.session)enter(data.session);else{$('login').hidden=false;$('sync').textContent='';$('lEmail').focus()}
