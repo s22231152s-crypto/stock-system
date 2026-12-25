@@ -213,6 +213,7 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
  .mbar{bottom:calc(60px + env(safe-area-inset-bottom))}
  #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
 }
+.paybtn{min-height:34px;padding:2px 10px;font-size:14px;background:var(--slate);border-color:var(--slate);color:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -289,8 +290,8 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
   </div>
   <div class="kpis">
     <div class="kpi"><b id="kToday">0</b><span>مبيعات اليوم</span></div>
-    <div class="kpi red"><b id="kDue">0</b><span>مستحق من العملاء</span></div>
-    <div class="kpi red"><b id="kOwe">0</b><span>مستحق للموردين</span></div>
+    <a class="kpi red" href="#customers" style="color:inherit;text-decoration:none"><b id="kDue">0</b><span>مستحق من العملاء ←</span></a>
+    <a class="kpi red" href="#suppliers" style="color:inherit;text-decoration:none"><b id="kOwe">0</b><span>مستحق للموردين ←</span></a>
     <div class="kpi"><b id="kLow">0</b><span>أصناف تحتاج طلب</span></div>
   </div>
   <div class="cols">
@@ -303,7 +304,7 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
 <!-- ============ PURCHASES ============ -->
 <section data-v="buy"><div id="purForm"></div></section>
 <section data-v="purchases"><div id="purList"></div></section>
-<section data-v="suppliers"><table class="stack"><thead><tr><th>المورد</th><th>الجوال</th><th>الفواتير</th><th>صافي المشتريات</th><th>المستحق له</th><th>آخر فاتورة</th></tr></thead><tbody id="purParty"></tbody></table><p class="note">اضغط على مورد لعرض كشف حسابه.</p></section>
+<section data-v="suppliers"><table class="stack"><thead><tr><th>المورد</th><th>الجوال</th><th>الفواتير</th><th>صافي المشتريات</th><th>المستحق له</th><th>آخر فاتورة</th><th></th></tr></thead><tbody id="purParty"></tbody></table><p class="note">اضغط على مورد لعرض كشف حسابه.</p></section>
 
 <!-- ============ WAREHOUSE ============ -->
 <section data-v="stock">
@@ -417,11 +418,11 @@ td.in{color:var(--slate);font-weight:600}td.out{color:var(--red);font-weight:600
 </section>
 <section data-v="new"><div id="invForm"></div></section>
 <section data-v="invoices"><div id="invList"></div></section>
-<section data-v="customers"><table class="stack"><thead><tr><th>العميل</th><th>الجوال</th><th>الفواتير</th><th>صافي المبيعات</th><th>الرصيد المستحق</th><th>آخر فاتورة</th></tr></thead><tbody id="invParty"></tbody></table><p class="note">اضغط على عميل لعرض كشف حسابه.</p></section>
+<section data-v="customers"><table class="stack"><thead><tr><th>العميل</th><th>الجوال</th><th>الفواتير</th><th>صافي المبيعات</th><th>الرصيد المستحق</th><th>آخر فاتورة</th><th></th></tr></thead><tbody id="invParty"></tbody></table><p class="note">اضغط على عميل لعرض كشف حسابه، أو على «تسديد» لتسجيل ما دفعه من دَينه.</p></section>
 
 <section data-v="statement">
   <div class="bal" id="stBal"></div>
-  <div class="btns" style="margin:0 0 14px"><button type="button" id="stBack">رجوع</button><button type="button" id="stInv">عرض الفواتير</button><button type="button" id="stCsv">تصدير CSV</button></div>
+  <div class="btns" style="margin:0 0 14px"><button type="button" class="pri" id="stPay">💵 تسديد دفعة</button><button type="button" id="stBack">رجوع</button><button type="button" id="stInv">عرض الفواتير</button><button type="button" id="stCsv">تصدير CSV</button></div>
   <table class="stack stmt"><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody id="stBody"></tbody></table>
   <p class="note" id="stNote"></p>
 </section>
@@ -756,6 +757,7 @@ function route(){let h=location.hash.slice(1);if(ALIAS[h]){location.hash=ALIAS[h
   
   if(r==='shop')fillShop();if(r==='users')drawUsers();if(r==='audit')loadAudit();if(r==='statement')drawStmt();if(r==='item')drawItem();if(r==='pos'&&innerWidth>860)$('posQ').focus();scrollTo(0,0);}
 addEventListener('hashchange',route);
+document.addEventListener('click',e=>{if(e.target.closest('[data-payinv]'))setTimeout(()=>{const x=$('payAmt');if(x){x.scrollIntoView({block:'center'});x.focus();x.select()}},60)});
 $('pAct').addEventListener('click',e=>{if(e.target.closest('[data-newprod]'))openProd(null);if(e.target.closest('[data-newwh]'))openWh(null);if(e.target.closest('[data-reaudit]'))loadAudit()});
 
 /* ---------- invoice forms ---------- */
@@ -841,18 +843,32 @@ function download(name,html){const f=document.createElement('iframe');f.title='�
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){$('dMsg').textContent='تعذّرت الطباعة في هذا المتصفح.'}setTimeout(()=>f.remove(),3000)},600)}
 
 /* ---------- dialog ---------- */
+function partyDue(k,name){return Object.entries(S[k]).filter(([,i])=>(i.customer||K[k].partyPh)===name).map(([id,i])=>({id,i,due:bal(k,id).due})).filter(x=>x.due>0.004)
+  .sort((a,b)=>(a.i.date||'').localeCompare(b.i.date||'')||(a.i.created||0)-(b.i.created||0)||a.i.no-b.i.no)}
+function openPartyPay(k,name){const L=partyDue(k,name),tot=r2(L.reduce((a,x)=>a+x.due,0));cur={t:'ppay',k,name};$('dBody').oninput=null;
+  $('dBody').innerHTML=`<h2>${k==='inv'?'تسديد دفعة من العميل':'دفعة للمورد'}: ${esc(name)}</h2>
+  ${L.length?`<p style="font-size:18px">المبلغ المستحق: <b style="color:var(--red)">${money(tot)}</b> — ${L.length===1?'فاتورة واحدة':L.length+' فواتير'}</p>
+  <div class="row" style="align-items:end"><label>المبلغ المدفوع الآن<input id="ppAmt" type="number" min="0" step="0.01" value="${tot}" inputmode="decimal"></label>
+   <label>الطريقة<select id="ppM"><option>نقدي</option><option>بطاقة</option><option>تحويل بنكي</option></select></label><label>التاريخ<input id="ppD" type="date" value="${today()}"></label></div>
+  <p class="note">يمكنك دفع جزء من المبلغ. يُوزَّع على الفواتير غير المسددة من الأقدم إلى الأحدث:</p>
+  <table class="mini"><tbody id="ppRows"></tbody></table>`:'<p class="note">لا يوجد مبلغ مستحق. الحساب مسدد.</p>'}`;
+  const draw=()=>{let left=r2(num($('ppAmt').value));$('ppRows').innerHTML=L.map(x=>{const a=r2(Math.min(Math.max(left,0),x.due));left=r2(left-a);
+    return `<tr><td>${esc(docNo(k,x.i.no))} · ${esc(x.i.date)}</td><td>المتبقي ${money(x.due)}</td><td><b>${a>0?'يُسدَّد '+money(a):'—'}</b></td></tr>`}).join('')
+    +(left>0.004?`<tr><td colspan="3" style="color:var(--red)">المبلغ أكبر من المستحق بـ ${money(left)}.</td></tr>`:'')};
+  if(L.length){draw();$('dBody').oninput=draw}
+  $('dlgBtns').innerHTML=(L.length?btn('ppsave','تسجيل الدفعة','pri'):'')+btn('close','إغلاق');showDlg();if(L.length){$('ppAmt').focus();$('ppAmt').select()}}
 const btn=(act,label,cls='')=>`<button type="button" data-act="${act}"${cls?` class="${cls}"`:''}>${label}</button>`;
 function showDlg(){$('dMsg').textContent='';if(!$('dlg').open)$('dlg').showModal()}
 function openDoc(k,id){if(!S[k][id])return;cur={t:'doc',k,id};$('dBody').oninput=null;const i=S[k][id],b=bal(k,id),P=pays(i),R=retsOf(k,id);
   $('dBody').innerHTML=docHTML(k,id)+`<div class="paybox">
-    <h3>الدفعات</h3>
+    <h3>الدفعات${b.due>0.004?` <span style="color:var(--red);font-size:16px">— المتبقي ${money(b.due)}</span>`:''}</h3>
     ${P.length?`<ul class="plist">${P.map(p=>`<li><span>${esc(p.date)} · ${esc(p.method||'')}</span><b>${money(p.amount)}</b>${isAdmin()?`<button type="button" class="x" data-delpay="${esc(p.id)}" aria-label="حذف الدفعة">×</button>`:''}</li>`).join('')}</ul>`:'<p class="note">لا توجد دفعات بعد.</p>'}
     ${b.due>0.004?`<div class="row" style="align-items:end"><label>مبلغ الدفعة<input id="payAmt" type="number" min="0" step="0.01" value="${b.due}" inputmode="decimal"></label>
       <label>الطريقة<select id="payM"><option>نقدي</option><option>بطاقة</option><option>تحويل بنكي</option></select></label><label>التاريخ<input id="payD" type="date" value="${today()}"></label>
       <button type="button" class="sl" data-act="addpay">تسجيل الدفعة</button></div>`:'<p class="note">الفاتورة مسددة بالكامل.</p>'}
     ${R.length?`<h3 style="margin-top:12px">المرتجعات</h3><ul class="plist">${R.map(([rid,r])=>`<li><span>${esc(retNo(r))} · ${esc(r.date)}</span><b>${money(retCalc(r).tot)}</b><button type="button" class="x" data-openret="${esc(rid)}" style="font-size:14px">عرض</button></li>`).join('')}</ul>`:''}
   </div>`;
-  $('dlgBtns').innerHTML=(dl?btn('print','طباعة','sl'):'')+btn('copy','نسخ كنص')+btn('ret','مرتجع')+(isAdmin()?btn('edit','تعديل'):'')+(i.customer?btn('stmt','كشف الحساب'):'')+(isAdmin()?btn('del','حذف'):'')+btn('close','إغلاق');showDlg()}
+  $('dlgBtns').innerHTML=(b.due>0.004?btn('gopay','💵 تسديد','pri'):'')+(dl?btn('print','طباعة','sl'):'')+btn('copy','نسخ كنص')+btn('ret','مرتجع')+(isAdmin()?btn('edit','تعديل'):'')+(i.customer?btn('stmt','كشف الحساب'):'')+(isAdmin()?btn('del','حذف'):'')+btn('close','إغلاق');showDlg()}
 function openRet(id){if(!S.ret[id])return;cur={t:'ret',id};$('dBody').oninput=null;
   $('dBody').innerHTML=retHTML(id);
   $('dlgBtns').innerHTML=(dl?btn('rprint','طباعة','sl'):'')+btn('rorig','الفاتورة الأصلية')+(isAdmin()?btn('rdel','حذف المرتجع'):'')+btn('close','إغلاق');showDlg()}
@@ -893,9 +909,17 @@ async function dlgAct(e){
   if(orr){openRet(orr.dataset.openret);return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='close'){$('dlg').close();return}
+  if(cur.t==='ppay'&&a==='ppsave'){const {k,name}=cur,L=partyDue(k,name),tot=r2(L.reduce((t,x)=>t+x.due,0));let left=r2(num($('ppAmt').value));
+    if(left<=0){$('dMsg').textContent='اكتب مبلغًا أكبر من صفر.';return}
+    if(left>tot+0.004){$('dMsg').textContent='المبلغ أكبر من المستحق ('+money(tot)+').';return}
+    const paid=left,date=$('ppD').value||today(),method=$('ppM').value;b.disabled=true;
+    try{for(const x of L){if(left<=0.004)break;const amt=r2(Math.min(left,x.due));await api.addPayment(k,x.id,{date,amount:amt,method});left=r2(left-amt)}}
+    catch(err){$('dMsg').textContent=errMsg(err);b.disabled=false;return}
+    $('dlg').close();if(location.hash==='#statement')drawStmt();toast('سُجّلت دفعة '+money(paid)+' — '+name+(tot-paid>0.004?' · المتبقي '+money(r2(tot-paid)):' · الحساب مسدد'));return}
   if(cur.t==='doc'){const {k,id}=cur,i=S[k][id];
     if(a==='print')download((k==='inv'?'فاتورة-':'مشتريات-')+docNo(k,i.no),docHTML(k,id));
     if(a==='copy'){try{await navigator.clipboard.writeText(invText(k,id));$('dMsg').textContent='نُسخت الفاتورة.'}catch(err){$('dMsg').textContent='تعذّر النسخ في هذا المتصفح.'}}
+    if(a==='gopay'){const x=$('payAmt');if(x){x.scrollIntoView({block:'center'});x.focus();x.select()}}
     if(a==='addpay'){const amt=r2(num($('payAmt').value));if(amt<=0){$('dMsg').textContent='اكتب مبلغًا أكبر من صفر.';return}
       b.disabled=true;await api.addPayment(k,id,{date:$('payD').value||today(),amount:amt,method:$('payM').value});openDoc(k,id);$('dMsg').textContent='سُجّلت الدفعة.'}
     if(a==='ret')openRetForm(k,id);
@@ -948,7 +972,7 @@ function filtered(k){const q=$(k+'Q').value.trim().toLowerCase(),st=$(k+'QS').va
   return Object.entries(S[k]).sort((a,b)=>(b[1].no||0)-(a[1].no||0))
    .filter(([id,i])=>(!st||statusOf(k,id)===st)&&(!m||(i.date||'').startsWith(m))&&(!q||[docNo(k,i.no),i.customer,i.phone,i.ref].join(' ').toLowerCase().includes(q)))}
 function drawList(k){const L=filtered(k);
-  $(k+'Body').innerHTML=L.length?L.map(([id,i])=>`<tr class="click" data-k="${k}" data-id="${esc(id)}" tabindex="0"><td><b>${esc(docNo(k,i.no))}</b></td><td>${esc(i.date)}</td><td>${esc(i.customer||K[k].partyPh)}</td><td>${money(calc(i).tot)}</td><td>${money(bal(k,id).due)}</td><td>${pill(statusOf(k,id))}</td></tr>`).join('')
+  $(k+'Body').innerHTML=L.length?L.map(([id,i])=>`<tr class="click" data-k="${k}" data-id="${esc(id)}" tabindex="0"><td><b>${esc(docNo(k,i.no))}</b></td><td>${esc(i.date)}</td><td>${esc(i.customer||K[k].partyPh)}</td><td>${money(calc(i).tot)}</td><td>${money(bal(k,id).due)}${bal(k,id).due>0.004?` <button type="button" class="paybtn" data-payinv>💵 تسديد</button>`:''}</td><td>${pill(statusOf(k,id))}</td></tr>`).join('')
     :`<tr><td colspan="6" class="empty">${Object.keys(S[k]).length?'لا توجد فواتير مطابقة.':(k==='inv'?'لا توجد فواتير بيع بعد.':'لا توجد فواتير شراء بعد. ابدأ بشراء البضاعة لتدخل المخزن.')}</td></tr>`;
   const t=L.reduce((a,[,i])=>a+calc(i).tot,0),d=L.reduce((a,[id])=>a+bal(k,id).due,0);$(k+'Foot').textContent=L.length?`${L.length} فاتورة — الإجمالي ${money(t)} — المتبقي ${money(d)}`:'';
   const R=Object.entries(S.ret).filter(([,r])=>r.kind===k).sort((a,b)=>b[1].no-a[1].no);
@@ -1033,10 +1057,10 @@ function parties(k){const G={};
     g.c++;g.t+=b.t-b.rt;g.d+=b.due-b.credit;if(i.phone)g.ph=i.phone;if((i.date||'')>g.last)g.last=i.date}
   return Object.values(G).sort((a,b)=>b.d-a.d||b.t-a.t)}
 function drawParty(k){const L=parties(k);
-  $(k+'Party').innerHTML=L.length?L.map(g=>`<tr class="click" data-n="${esc(g.n)}" tabindex="0"><td><b>${esc(g.n)}</b></td><td dir="ltr" style="text-align:right">${esc(g.ph)}</td><td>${g.c}</td><td>${money(g.t)}</td><td${g.d>0.004?' style="color:var(--red);font-weight:700"':''}>${money(g.d)}</td><td>${esc(g.last)}</td></tr>`).join('')
-    :`<tr><td colspan="6" class="empty">لا يوجد ${k==='inv'?'عملاء':'موردون'} بعد. يظهرون هنا تلقائيًا من الفواتير.</td></tr>`;}
+  $(k+'Party').innerHTML=L.length?L.map(g=>`<tr class="click" data-n="${esc(g.n)}" tabindex="0"><td><b>${esc(g.n)}</b></td><td dir="ltr" style="text-align:right">${esc(g.ph)}</td><td>${g.c}</td><td>${money(g.t)}</td><td${g.d>0.004?' style="color:var(--red);font-weight:700"':''}>${money(g.d)}</td><td>${esc(g.last)}</td><td>${g.d>0.004?`<button type="button" class="paybtn" data-pp>💵 ${k==='inv'?'تسديد':'دفع'}</button>`:''}</td></tr>`).join('')
+    :`<tr><td colspan="7" class="empty">لا يوجد ${k==='inv'?'عملاء':'موردون'} بعد. يظهرون هنا تلقائيًا من الفواتير.</td></tr>`;}
 for(const k of ['inv','pur']){
-  const go=e=>{const r=e.target.closest('tr[data-n]');if(!r)return;stmt={k,name:r.dataset.n};location.hash='statement';route()};
+  const go=e=>{const r=e.target.closest('tr[data-n]');if(!r)return;if(e.target.closest('[data-pp]')){openPartyPay(k,r.dataset.n);return}stmt={k,name:r.dataset.n};location.hash='statement';route()};
   $(k+'Party').addEventListener('click',go);$(k+'Party').addEventListener('keydown',e=>{if(e.key==='Enter')go(e)});}
 function stmtRows(){const {k,name}=stmt,E=[];
   for(const [id,i] of Object.entries(S[k])){if((i.customer||K[k].partyPh)!==name)continue;
@@ -1048,8 +1072,10 @@ function stmtRows(){const {k,name}=stmt,E=[];
 function drawStmt(){if(!stmt)return;const E=stmtRows(),dr=E.reduce((a,e)=>a+e.dr,0),cr=E.reduce((a,e)=>a+e.cr,0),b=r2(dr-cr);
   $('stBal').innerHTML=`<div><b>${money(dr)}</b><span>مدين (فواتير وردود)</span></div><div><b>${money(cr)}</b><span>دائن (دفعات ومرتجعات)</span></div><div class="due"><b>${money(Math.abs(b))}</b><span>${b>0.004?(stmt.k==='inv'?'مستحق على العميل':'مستحق للمورد'):b<-0.004?'رصيد دائن لصالحه':'الحساب مسدد'}</span></div>`;
   $('stBody').innerHTML=E.length?E.map((e,n)=>`<tr class="click" data-e="${n}" tabindex="0"><td>${esc(e.d)}</td><td>${esc(e.t)}</td><td class="d">${e.dr?nf.format(e.dr):''}</td><td class="c">${e.cr?nf.format(e.cr):''}</td><td><b>${nf.format(e.b)}</b></td></tr>`).join(''):'<tr><td colspan="5" class="empty">لا توجد حركات.</td></tr>';
+  $('stPay').hidden=!(b>0.004);$('stPay').textContent=stmt.k==='inv'?'💵 تسديد دفعة من العميل':'💵 دفع للمورد';
   $('stNote').textContent=stmt.k==='inv'?'المدين: ما على العميل. الدائن: ما دفعه أو أرجعه.':'المدين: ما علينا للمورد. الدائن: ما دفعناه أو أرجعناه.';}
 $('stBody').addEventListener('click',e=>{const r=e.target.closest('tr[data-e]');if(!r)return;openMove(stmtRows()[+r.dataset.e].open)});
+$('stPay').onclick=()=>openPartyPay(stmt.k,stmt.name);
 $('stBack').onclick=()=>{location.hash=K[stmt.k].parties};
 $('stInv').onclick=()=>{const k=stmt.k;$(k+'Q').value=stmt.name===K[k].partyPh?'':stmt.name;$(k+'QS').value='';$(k+'QM').value='';location.hash=K[k].list;drawList(k)};
 $('stCsv').onclick=()=>saveCsv('كشف-حساب-'+stmt.name+'-'+today(),[['التاريخ','البيان','مدين','دائن','الرصيد'],...stmtRows().map(e=>[e.d,e.t,e.dr,e.cr,e.b])]);
