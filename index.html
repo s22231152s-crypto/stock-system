@@ -145,7 +145,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 .tile.out small{color:var(--red)}.tiles .empty{grid-column:1/-1}
 #posCart{position:sticky;top:16px}
 .ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
-.ci .nm{font-weight:600}.ci .nm small{display:block;color:var(--mute);font-weight:400}
+.ci .nm{font-weight:600;text-align:start;border:0;background:none;padding:4px 0;min-height:0;cursor:pointer;color:inherit}.ci .nm:hover{color:var(--slate)}.ci .ed{color:var(--slate);font-size:14px}.ci .nm small{display:block;color:var(--mute);font-weight:400}
 .qty{display:flex;align-items:center;border:1px solid var(--line)}.qty button{border:0;min-height:40px;padding:4px 12px;font-size:18px}.qty span{min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
 .seg{display:flex;gap:0;margin:10px 0}.seg button{flex:1;border-color:var(--line);padding:8px 4px}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chg{font-size:18px;font-weight:700;color:var(--slate);min-height:1.5em}
@@ -909,6 +909,12 @@ async function dlgAct(e){
   if(orr){openRet(orr.dataset.openret);return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='close'){$('dlg').close();return}
+  if(cur.t==='cline'){const x=POS.cart[cur.n];if(!x){$('dlg').close();return}
+    if(a==='clrm'){POS.cart.splice(cur.n,1);$('dlg').close();drawCart();return}
+    if(a==='clsave'){const q=r2(num($('clQ').value)),pr=r2(num($('clP').value)),av=stockAt(x.pid,$('posWh').value);
+      if(!(q>0)){$('dMsg').textContent='اكتب كمية أكبر من صفر.';return}if(pr<0){$('dMsg').textContent='السعر لا يكون سالبًا.';return}
+      if(!S.shop.neg&&q>av+1e-9){$('dMsg').textContent=`المتوفر من «${x.name}» ${qf.format(av)} فقط.`;return}
+      x.qty=q;x.price=pr;$('dlg').close();$('posMsg').textContent='';drawCart();return}}
   if(cur.t==='ppay'&&a==='ppsave'){const {k,name}=cur,L=partyDue(k,name),tot=r2(L.reduce((t,x)=>t+x.due,0));let left=r2(num($('ppAmt').value));
     if(left<=0){$('dMsg').textContent='اكتب مبلغًا أكبر من صفر.';return}
     if(left>tot+0.004){$('dMsg').textContent='المبلغ أكبر من المستحق ('+money(tot)+').';return}
@@ -1088,14 +1094,21 @@ function drawPOS(){const q=$('posQ').value.trim().toLowerCase();
   $('posGrid').innerHTML=L.length?L.map(([id,p])=>{const q=stockAt(id,w),s=q<=0?'out':'ok';return `<button type="button" class="tile${s==='out'?' out':''}" data-pid="${esc(id)}"><span>${esc(p.name)}</span><span class="pr">${nf.format(num(p.price))}</span><small>${s==='out'?'نفد من المخزن':'المتوفر '+qf.format(q)+' '+esc(p.unit||'')}</small></button>`}).join('')
     :`<p class="empty">${Object.keys(S.prod).length?'لا يوجد صنف مطابق.':'المخزن فارغ. اشترِ البضاعة أولًا من «فاتورة شراء» لتظهر هنا.'}</p>`;}
 function drawCart(){const C=POS.cart;
-  $('posItems').innerHTML=C.length?C.map((x,n)=>`<div class="ci"><div class="nm">${esc(x.name)}<small>${nf.format(x.price)} × ${x.qty} = ${nf.format(x.price*x.qty)}</small></div>
-    <div class="qty"><button type="button" data-inc="${n}" aria-label="زيادة">+</button><span>${x.qty}</span><button type="button" data-dec="${n}" aria-label="إنقاص">−</button></div>
-    <button type="button" class="x" data-crm="${n}" aria-label="حذف">×</button></div>`).join(''):'<p class="note">اضغط على صنف لإضافته إلى السلة.</p>';
+  $('posItems').innerHTML=C.length?C.map((x,n)=>`<div class="ci"><button type="button" class="nm" data-cedit="${n}" title="اضغط لتعديل السعر والكمية">${esc(x.name)} <span class="ed">✎</span><small>${nf.format(x.price)} × ${qf.format(x.qty)} = ${nf.format(r2(x.price*x.qty))}</small></button>
+    <div class="qty"><button type="button" data-inc="${n}" aria-label="زيادة">+</button><span data-cedit="${n}" style="cursor:pointer">${qf.format(x.qty)}</span><button type="button" data-dec="${n}" aria-label="إنقاص">−</button></div>
+    <button type="button" class="x" data-crm="${n}" aria-label="حذف">×</button></div>`).join(''):'<p class="note">اضغط على صنف لإضافته إلى السلة. ثم اضغط على اسمه في السلة لتعديل السعر أو الكمية.</p>';
   const c=posTotals();$('posSub').textContent=money(c.sub);$('posDiscV').textContent=money(c.disc);$('posTax').textContent=money(c.tax);$('posTot').textContent=money(c.tot);$('posMTot').textContent=money(c.tot);
   const n=C.reduce((a,x)=>a+x.qty,0);$('posCnt').textContent=n?n+' قطعة في السلة':'السلة فارغة';
   const cash=POS.method==='نقدي';$('posRecvL').hidden=!cash;const rv=num($('posRecv').value);
   $('posChg').textContent=cash&&rv?(rv>=c.tot?'الباقي للعميل: '+money(r2(rv-c.tot)):'المبلغ المستلم أقل من الإجمالي'):'';
   $('posPay').disabled=!C.length;}
+function openCartLine(n){const x=POS.cart[n];if(!x)return;const p=S.prod[x.pid]||{},av=stockAt(x.pid,$('posWh').value);cur={t:'cline',n};
+  $('dBody').innerHTML=`<h2>${esc(x.name)}</h2><p class="note" style="margin-top:0">السعر الأصلي ${money(num(p.price))} · المتوفر ${qf.format(av)} ${esc(p.unit||'')}</p>
+  <div class="row"><label>الكمية<input id="clQ" type="number" min="0" step="any" value="${x.qty}" inputmode="decimal"></label><label>سعر الوحدة<input id="clP" type="number" min="0" step="0.01" value="${x.price}" inputmode="decimal"></label></div>
+  <p style="font-size:20px;margin:4px 0">الإجمالي: <b id="clT"></b></p><p class="note" id="clW" style="color:var(--red)"></p>`;
+  const upd=()=>{const q=num($('clQ').value),pr=num($('clP').value),c=D.avg[x.pid]||0;$('clT').textContent=money(r2(q*pr));
+    $('clW').textContent=isAdmin()&&c&&pr<c-0.004?'تنبيه: السعر أقل من التكلفة ('+money(r2(c))+')، ستبيع بخسارة.':''};
+  $('dBody').oninput=upd;upd();$('dlgBtns').innerHTML=btn('clsave','حفظ','pri')+btn('clrm','حذف من السلة')+btn('close','إلغاء');showDlg();$('clQ').focus();$('clQ').select()}
 function addToCart(id){const p=S.prod[id];if(!p)return;const e=POS.cart.find(x=>x.pid===id),have=e?e.qty:0;
   const av=stockAt(id,$('posWh').value);if(!S.shop.neg&&have+1>av+1e-9){$('posMsg').textContent=`لا يوجد مخزون كافٍ من «${p.name}». المتوفر ${qf.format(av)}.`;return false}
   if(e)e.qty++;else POS.cart.push({pid:id,name:p.name,price:num(p.price),qty:1});drawCart();$('posMsg').textContent='';return true}
@@ -1105,7 +1118,7 @@ $('posQ').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefa
   const E=Object.entries(S.prod);const hit=E.find(([,p])=>(p.sku||'').toLowerCase()===q)||E.find(([,p])=>p.name.toLowerCase()===q);
   const L=E.filter(([,p])=>(p.name+' '+(p.sku||'')).toLowerCase().includes(q));const pick=hit||(L.length===1?L[0]:null);
   if(pick){addToCart(pick[0]);$('posQ').value='';drawPOS()}else $('posMsg').textContent=L.length?'أكثر من صنف مطابق، اختر من الأزرار.':'لا يوجد صنف بهذا الاسم أو الباركود.'});
-$('posItems').addEventListener('click',e=>{const i=e.target.closest('[data-inc]'),d=e.target.closest('[data-dec]'),r=e.target.closest('[data-crm]');
+$('posItems').addEventListener('click',e=>{const ce=e.target.closest('[data-cedit]');if(ce){openCartLine(+ce.dataset.cedit);return}const i=e.target.closest('[data-inc]'),d=e.target.closest('[data-dec]'),r=e.target.closest('[data-crm]');
   if(i){const x=POS.cart[+i.dataset.inc],av=stockAt(x.pid,$('posWh').value);if(!S.shop.neg&&x.qty+1>av+1e-9){$('posMsg').textContent=`المتوفر من «${x.name}» ${qf.format(av)} فقط.`;return}x.qty++}
   if(d){const x=POS.cart[+d.dataset.dec];x.qty--;if(x.qty<=0)POS.cart.splice(+d.dataset.dec,1)}if(r)POS.cart.splice(+r.dataset.crm,1);$('posMsg').textContent='';drawCart()});
 ['posDisc','posRecv'].forEach(id=>$(id).addEventListener('input',drawCart));
